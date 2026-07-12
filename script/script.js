@@ -4,34 +4,24 @@ const createElement = (arr) => {
   const htmlElements = arr.map((el) => `<span class="btn">${el}</span>`);
   return htmlElements.join(" ");
 }
+
 function pronounceWord(word) {
   if (!window.speechSynthesis) {
-    console.log("এই ব্রাউজারে speechSynthesis সাপোর্ট নেই");
+    alert("এই ব্রাউজারে speechSynthesis সাপোর্ট নেই");
     return;
   }
 
-  const speakNow = () => {
-    // আগের কোনো কথা বলা চলতে থাকলে থামিয়ে দিন
-    window.speechSynthesis.cancel();
+  const voices = window.speechSynthesis.getVoices();
+  alert("Voices পাওয়া গেছে: " + voices.length);
 
-    const voices = window.speechSynthesis.getVoices();
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = "en-US";
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-US";
 
-    const englishVoice = voices.find(v => v.lang === "en-US") 
-      || voices.find(v => v.lang.startsWith("en"));
-    if (englishVoice) utterance.voice = englishVoice;
+  utterance.onerror = (e) => alert("Speech error: " + e.error);
+  utterance.onend = () => alert("Speech শেষ হয়েছে (কোনো error ছাড়াই)");
 
-    window.speechSynthesis.speak(utterance);
-  };
-
-  if (window.speechSynthesis.getVoices().length === 0) {
-    window.speechSynthesis.addEventListener("voiceschanged", speakNow, { once: true });
-  } else {
-    speakNow();
-  }
+  window.speechSynthesis.speak(utterance);
 }
-
 const manageSpinner = (status) => {
   if (status == true) {
     document.getElementById('spinner').classList.remove('hidden');

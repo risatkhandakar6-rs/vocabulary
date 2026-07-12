@@ -5,9 +5,31 @@ const createElement = (arr) => {
   return htmlElements.join(" ");
 }
 function pronounceWord(word) {
-  const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = "en-US"; 
-  window.speechSynthesis.speak(utterance);
+  if (!window.speechSynthesis) {
+    console.log("এই ব্রাউজারে speechSynthesis সাপোর্ট নেই");
+    return;
+  }
+
+  const speakNow = () => {
+    // আগের কোনো কথা বলা চলতে থাকলে থামিয়ে দিন
+    window.speechSynthesis.cancel();
+
+    const voices = window.speechSynthesis.getVoices();
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+
+    const englishVoice = voices.find(v => v.lang === "en-US") 
+      || voices.find(v => v.lang.startsWith("en"));
+    if (englishVoice) utterance.voice = englishVoice;
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.addEventListener("voiceschanged", speakNow, { once: true });
+  } else {
+    speakNow();
+  }
 }
 
 const manageSpinner = (status) => {

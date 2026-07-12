@@ -6,20 +6,8 @@ const createElement = (arr) => {
 }
 
 function pronounceWord(word) {
-  if (!window.speechSynthesis) {
-    alert("এই ব্রাউজারে speechSynthesis সাপোর্ট নেই");
-    return;
-  }
-
-  const voices = window.speechSynthesis.getVoices();
-  alert("Voices পাওয়া গেছে: " + voices.length);
-
   const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = "en-US";
-
-  utterance.onerror = (e) => alert("Speech error: " + e.error);
-  utterance.onend = () => alert("Speech শেষ হয়েছে (কোনো error ছাড়াই)");
-
+  utterance.lang = "en-EN"; // English
   window.speechSynthesis.speak(utterance);
 }
 const manageSpinner = (status) => {
